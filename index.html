@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Groove Ledger</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -574,6 +574,62 @@ body.v-buy #filters,body.v-buy .sort,body.v-buy #priceMode,body.v-buy #filterTog
   .wish-cover{width:60px}
   .wish-side{grid-column:1/-1}
   .bought li{grid-template-columns:1fr auto;gap:4px 10px}
+}
+
+
+/* ---------- iPhone und kleine Bildschirme ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,input,select,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (max-width:900px){
+  .layout,body.v-buy .layout{grid-template-columns:minmax(0,1fr)}
+  .layout{padding:12px max(16px,env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .masthead{padding:16px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+  .mast-top{flex-wrap:nowrap;align-items:center;gap:12px}
+  .filebox{order:0;width:auto;flex:none;padding-top:0}
+  .mast-top .title{font-size:clamp(24px,7.6vw,32px);font-stretch:112%;line-height:1.08;min-width:0;flex:1}
+  .summary{margin-top:10px}
+  .btn{height:40px;padding:0 14px}
+  .toolbar-in{display:flex;flex-wrap:wrap;gap:8px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+  .search{order:1;flex:1 1 100%;max-width:none}
+  .seg{order:2;flex:1 1 100%;display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .seg button{flex:1 0 auto;height:40px;padding:0 13px}
+  #filterToggle{order:3}
+  .sort{order:4;flex:1 1 0;min-width:0}
+  #priceMode{order:5}
+  .toolbar-in .spacer{display:none}
+  .pm-long{display:none}
+  :is(input,select,textarea):not([type=checkbox]):not([type=radio]){font-size:16px!important}
+  .search input,.sort select{height:40px}
+  .menu{position:fixed;left:12px;right:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));min-width:0;max-height:72dvh;overflow:auto;border-radius:12px;box-shadow:0 12px 50px rgba(31,36,54,.35);padding:8px}
+  .menu button{padding:12px 14px}
+  .opt{min-height:40px;padding:6px 6px}
+  .opt .box{width:18px;height:18px}
+  .opt[aria-pressed=true] .box::after{left:5px;top:1px}
+  .az a,.az span{min-width:32px;height:36px;font-size:13px}
+  .drawer{width:100%}
+  .d-body{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+  .modal{width:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:20px;overscroll-behavior:contain}
+  .toast{bottom:calc(20px + env(safe-area-inset-bottom))}
+  .tablewrap{border-radius:8px}
+  .tbl{min-width:0}
+  .d-cover,.d-cover-wrap{width:100%}
+  .d-cover-wrap .sticker{right:-6px}
+}
+/* Liste als kompakte Zeilen: Cover, Interpret und Titel, Preis */
+@media (max-width:640px){
+  .tbl,.tbl tbody{display:block}
+  .tbl thead{display:none}
+  .tbl tr{display:grid;grid-template-columns:48px minmax(0,1fr) 108px;grid-template-areas:"c a p" "c t v";gap:1px 10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line-soft)}
+  .tbl tr:last-child{border-bottom:0}
+  .tbl td{display:none;padding:0;border:0}
+  .tbl td.c-cover{display:block;grid-area:c}
+  .tbl td.t-artist{display:block;grid-area:a;width:auto;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tbl td.t-title{display:block;grid-area:t;width:auto;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+  .tbl td.c-price{display:block;grid-area:p}
+  .tbl td.c-price{display:flex;align-items:center;gap:4px}
+  .tbl td.c-price input{width:100%;height:36px;min-width:0}
+  .tbl td.t-val{display:block;grid-area:v;text-align:right;font-size:12.5px}
+  .tbl .linkish{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 }
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -1621,7 +1677,7 @@ function renderSummary() {
     (cv && cv.median != null ? ` Zum Vergleich: Discogs selbst schätzt die ganze Sammlung auf ${money(cv.median, cv.currency)}${cv.min != null && cv.max != null ? ` (${money(cv.min, cv.currency)} bis ${money(cv.max, cv.currency)})` : ''}.` : '');
   const missing = ITEMS.filter((it) => it.d.priceState === 'ohne Preis').length;
   const pm = $('#priceMode');
-  pm.innerHTML = missing ? `<span class="pm-long">Fehlende</span>Preise eintragen (${fmtInt(missing)})` : 'Alle Preise eingetragen';
+  pm.innerHTML = missing ? `<span class="pm-long">Fehlende </span>Preise<span class="pm-long"> eintragen</span> (${fmtInt(missing)})` : 'Alle Preise eingetragen';
   pm.disabled = !missing;
 }
 
@@ -1777,18 +1833,18 @@ function listHTML() {
     let id = '';
     if (UI.sort === 'artist' && it.d.letter !== lastL) { lastL = it.d.letter; id = ` id="L-${lastL === '#' ? 'num' : lastL}"`; }
     return `<tr data-id="${esc(r.id)}"${id}>
-      <td>${thumbHTML(it)}</td>
+      <td class="c-cover">${thumbHTML(it)}</td>
       <td class="t-artist"><button type="button" class="linkish" data-open="${esc(r.id)}">${esc(it.d.displayArtist)}</button></td>
       <td class="t-title" title="${esc(r.title)}">${esc(r.title)}${p.gift ? '<span class="gifttag">Geschenk</span>' : ''}</td>
       <td class="t-small c-hide c-mid">${esc(it.d.mediaLabel)}</td>
-      <td class="t-small num">${r.released || '–'}</td>
+      <td class="t-small num c-year">${r.released || '–'}</td>
       <td class="t-small c-hide">${esc(r.folder)}</td>
       <td class="t-small c-hide c-wide">${it.d.cond === 'nicht angegeben' ? '–' : esc(it.d.cond)}</td>
       <td class="t-small num c-hide c-wide">${fmtDate(r.added)}</td>
-      <td class="c-in"><input class="in-price" inputmode="decimal" value="${p.price != null ? fmtNum(p.price) : ''}" placeholder="${p.gift ? 'Geschenk' : ''}" aria-label="Kaufpreis ${esc(it.d.displayArtist)}: ${esc(r.title)}" data-id="${esc(r.id)}"><span class="eur">€</span></td>
+      <td class="c-in c-price"><input class="in-price" inputmode="decimal" value="${p.price != null ? fmtNum(p.price) : ''}" placeholder="${p.gift ? 'Geschenk' : ''}" aria-label="Kaufpreis ${esc(it.d.displayArtist)}: ${esc(r.title)}" data-id="${esc(r.id)}"><span class="eur">€</span></td>
       <td class="t-num t-val">${valueCell(it)}</td>
-      <td class="c-in"><input class="in-date" type="date" value="${esc(p.date || '')}" aria-label="Kaufdatum" data-id="${esc(r.id)}"></td>
-      <td class="c-in"><input class="in-shop" list="shops" value="${esc(p.shop || '')}" aria-label="Gekauft bei" data-id="${esc(r.id)}"></td>
+      <td class="c-in c-date"><input class="in-date" type="date" value="${esc(p.date || '')}" aria-label="Kaufdatum" data-id="${esc(r.id)}"></td>
+      <td class="c-in c-shop"><input class="in-shop" list="shops" value="${esc(p.shop || '')}" aria-label="Gekauft bei" data-id="${esc(r.id)}"></td>
     </tr>`;
   }).join('');
   return `<div class="tablewrap"><table class="tbl"><thead><tr>${th('<span class="sr">Cover</span>')}${th('Interpret', 'artist')}${th('Titel', 'title')}${th('Format', '', 'c-hide c-mid')}${th('Jahr', 'releasedAsc')}${th('Ordner', '', 'c-hide')}${th('Zustand', '', 'c-hide c-wide')}${th('Erfasst', 'added', 'c-hide c-wide')}${th('Kaufpreis', 'priceDesc')}${th('Marktwert', 'valueDesc', 't-num')}${th('Gekauft am', 'bought')}${th('Gekauft bei')}</tr></thead><tbody>${rows}</tbody></table></div>`;
